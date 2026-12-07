@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Asset Management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+  body { background:#f4f6f9; }
+  .stat-card { border:0; border-left:4px solid #0d6efd; }
+  #msgs { position:fixed; top:10px; right:10px; z-index:2000; width:320px; max-width:90vw; }
+  .table-wrap { overflow-x:auto; }
+  #loginBox { max-width:380px; margin:10vh auto; }
+</style>
+</head>
+<body>
+<div id="msgs"></div>
+
+<!-- Login -->
+<div id="loginView" class="container">
+  <div id="loginBox" class="card shadow-sm">
+    <div class="card-body p-4">
+      <h4 class="mb-1"><i class="bi bi-building"></i> Asset Management</h4>
+      <p class="text-muted small">Sign in with your college account</p>
+      <form id="loginForm">
+        <div class="mb-3"><label class="form-label">Email</label>
+          <input id="email" type="email" class="form-control" required autocomplete="username"></div>
+        <div class="mb-3"><label class="form-label">Password</label>
+          <input id="password" type="password" class="form-control" required autocomplete="current-password"></div>
+        <button class="btn btn-primary w-100" id="loginBtn">Sign in</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- App -->
+<div id="appView" class="d-none">
+  <nav class="navbar navbar-expand-md navbar-dark bg-primary">
+    <div class="container-fluid">
+      <span class="navbar-brand"><i class="bi bi-building"></i> Assets</span>
+      <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav me-auto" id="navLinks">
+          <li class="nav-item"><a class="nav-link" href="#" data-view="dashboard">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" data-view="assets">Assets</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" data-view="tickets">Repairs</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" data-view="movements">Transfers</a></li>
+        </ul>
+        <span class="navbar-text me-3" id="whoami"></span>
+        <button class="btn btn-sm btn-outline-light me-2" id="pwBtn">Password</button>
+        <button class="btn btn-sm btn-light" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </nav>
+  <main class="container-fluid py-3" id="view"></main>
+</div>
+
+<!-- Generic modal -->
+<div class="modal fade" id="modal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="modalTitle"></h5>
+      <button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <form id="modalForm">
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="modalSubmit">Save</button>
+      </div>
+    </form>
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
