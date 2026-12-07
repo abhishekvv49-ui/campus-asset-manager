@@ -1,1 +1,1 @@
-const CONFIG = { API_URL: "https://script.google.com/macros/s/AKfycby4TOICWB9kgnVhRPr02mpB7vshQ24Y5kOV7Kg5pS1wBDPGLiEZpr-QtPp9HQVlyOOP/exec" };
+const CONFIG = { API_URL: "https://script.google.com/macros/s/AKfycbxyai3opBa0I8L1cBUSowh_KALjIiG1GQKxm3t4fnqsZl9Zf8jmBMpR3dgXHDuEv3Lm/exec" };
