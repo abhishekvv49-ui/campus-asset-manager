@@ -34,7 +34,7 @@ let onSubmit = null;
 function openModal(title, body, submit, submitLabel = 'Save') {
   $('#modalTitle').textContent = title; $('#modalBody').innerHTML = body;
   $('#modalFooter').style.display = submit ? '' : 'none';
-  $('#modalSubmit').textContent = submitLabel; onSubmit = submit; modal.show();
+  $('#modalSubmit').textContent = submitLabel; $('#modalSubmit').className = 'btn btn-primary'; onSubmit = submit; modal.show();
 }
 $('#modalForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!onSubmit) return;
@@ -300,7 +300,8 @@ async function users() {
     <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Active</th><th></th></tr></thead>
     <tbody>${list.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td><span class="badge text-bg-primary">${esc(u.role)}</span></td>
       <td>${esc(u.department)}</td><td>${u.active === 'Yes' ? badge('Working').replace('Working', 'Yes') : badge('Damaged').replace('Damaged', 'No')}</td>
-      <td class="text-end"><button class="btn btn-sm btn-outline-primary" data-id="${esc(u.user_id)}"><i class="bi bi-pencil"></i></button></td></tr>`).join('')}</tbody></table></div></div>`;
+      <td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary" data-id="${esc(u.user_id)}"><i class="bi bi-pencil"></i></button>
+        ${u.user_id !== state.user.user_id ? `<button class="btn btn-sm btn-outline-danger ms-1" title="Delete user" data-del="${esc(u.user_id)}"><i class="bi bi-trash"></i></button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
   const depts = [...new Set(state.locations.map(l => l.department))];
   const form = u => `<div class="row g-3">
     <div class="col-md-6"><label class="form-label">Name</label><input name="name" class="form-control" value="${esc(u?.name)}" required></div>
@@ -328,6 +329,13 @@ async function users() {
       if (fd.get('pw')) ch.newPassword = fd.get('pw');
       await api('updateUser', { user_id: u.user_id, changes: ch });
       modal.hide(); msg('User updated'); show('users'); }); wireRole();
+  });
+  document.querySelectorAll('#view button[data-del]').forEach(b => b.onclick = () => {
+    const u = list.find(x => x.user_id === b.dataset.del);
+    openModal('Delete user', `<p>Delete <b>${esc(u.name)}</b> (${esc(u.email)})?</p>
+      <p class="text-muted small mb-0">They will be logged out and cannot sign in again. This cannot be undone.</p>`,
+    async () => { await api('deleteUser', { user_id: u.user_id }); modal.hide(); msg('User deleted'); show('users'); }, 'Delete');
+    $('#modalSubmit').className = 'btn btn-danger';
   });
 }
 
