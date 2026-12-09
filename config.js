@@ -1,2 +1,2 @@
 // Paste your Apps Script web app URL (ends with /exec)
-const CONFIG = { API_URL: "https://script.google.com/macros/s/AKfycbx1EHk56U47tQQ3t48nEJ1ZEF9RMbsq83kn4q6NMLIvihQbgbSnRgSI8nNSoltSr6cEcQ/exec" };
+const CONFIG = { API_URL: "https://script.google.com/macros/s/AKfycbx5NP27GcGNYofWChahO1kPnPIhSRuRtlTno2y3k6wDnjwA1ieTYh-dQ0Xuzsxq0Cue/exec" };
