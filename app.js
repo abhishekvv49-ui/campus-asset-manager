@@ -151,7 +151,7 @@ async function assets() {
   $('#fd').addEventListener('input', () => { fillRooms(); draw(); });
   $('#rows').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    const a = state.assets.find(x => x.asset_code === b.dataset.code);
+    const a = state.assets.find(x => String(x.asset_code) === b.dataset.code);
     ({ view: () => detailModal(a), fault: () => faultModal(a), edit: () => assetModal(a), move: () => moveModal(a) })[b.dataset.act]();
   };
   if (canWrite()) { $('#addBtn').onclick = () => assetModal(null); $('#impBtn').onclick = importModal; }
@@ -283,61 +283,4 @@ async function tickets() {
 // ---------- transfers ----------
 async function movements() {
   const list = (await api('getMovements')).reverse();
-  $('#view').innerHTML = `<h4>Transfers</h4><div class="card shadow-sm"><div class="table-wrap"><table class="table table-hover mb-0">
-    <thead class="table-light"><tr><th>ID</th><th>Asset</th><th>From</th><th>To</th><th>By</th><th>Date</th><th>Reason</th></tr></thead>
-    <tbody>${list.map(m => `<tr><td>${esc(m.move_id)}</td><td>${esc(m.asset_code)}</td><td>${esc(m.from_location)}</td><td>${esc(m.to_location)}</td>
-      <td>${esc(m.moved_by)}</td><td>${esc(m.move_date)}</td><td>${esc(m.reason)}</td></tr>`).join('')
-      || '<tr><td colspan="7" class="text-center text-muted p-4">No transfers yet</td></tr>'}</tbody></table></div></div>`;
-}
-
-// ---------- users (Admin only) ----------
-const ROLES = ['Admin', 'Principal', 'HOD', 'Tutor', 'Office Staff'];
-async function users() {
-  const list = await api('getUsers');
-  $('#view').innerHTML = `<div class="d-flex mb-3"><h4 class="me-auto mb-0">Users</h4>
-    <button class="btn btn-primary btn-sm" id="addUser"><i class="bi bi-person-plus"></i> Add user</button></div>
-    <div class="card shadow-sm"><div class="table-wrap"><table class="table table-hover align-middle mb-0">
-    <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Active</th><th></th></tr></thead>
-    <tbody>${list.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td><span class="badge text-bg-primary">${esc(u.role)}</span></td>
-      <td>${esc(u.department)}</td><td>${u.active === 'Yes' ? badge('Working').replace('Working', 'Yes') : badge('Damaged').replace('Damaged', 'No')}</td>
-      <td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary" data-id="${esc(u.user_id)}"><i class="bi bi-pencil"></i></button>
-        ${u.user_id !== state.user.user_id ? `<button class="btn btn-sm btn-outline-danger ms-1" title="Delete user" data-del="${esc(u.user_id)}"><i class="bi bi-trash"></i></button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
-  const depts = [...new Set(state.locations.map(l => l.department))];
-  const form = u => `<div class="row g-3">
-    <div class="col-md-6"><label class="form-label">Name</label><input name="name" class="form-control" value="${esc(u?.name)}" required></div>
-    <div class="col-md-6"><label class="form-label">Email</label><input name="email" type="email" class="form-control" value="${esc(u?.email)}" ${u ? 'readonly' : 'required'}></div>
-    <div class="col-md-6"><label class="form-label">Role</label><select name="role" id="roleSel" class="form-select">${opts(ROLES, u?.role)}</select></div>
-    <div class="col-md-6"><label class="form-label">Department</label><select name="department" id="deptSel" class="form-select">${opts(depts, u?.department)}</select>
-      <div class="form-text" id="deptNote"></div></div>
-    <div class="col-md-6"><label class="form-label">${u ? 'New password (leave blank to keep)' : 'Password (min 8)'}</label>
-      <input name="pw" type="password" minlength="8" class="form-control" ${u ? '' : 'required'} autocomplete="new-password"></div>
-    ${u ? `<div class="col-md-6"><label class="form-label">Active</label><select name="active" class="form-select">${opts(['Yes', 'No'], u.active)}</select></div>` : ''}</div>`;
-  const wireRole = () => {
-    const sync = () => { const g = ['Admin', 'Principal'].includes($('#roleSel').value);
-      $('#deptSel').disabled = g; $('#deptNote').textContent = g ? 'Full-campus access' : ''; };
-    $('#roleSel').onchange = sync; sync();
-  };
-  $('#addUser').onclick = () => { openModal('Add user', form(null), async fd => {
-    await api('addUser', { user: { name: fd.get('name'), email: fd.get('email'), role: fd.get('role'),
-      department: fd.get('department'), password: fd.get('pw') } });
-    modal.hide(); msg('User added'); show('users'); }); wireRole(); };
-  document.querySelectorAll('#view button[data-id]').forEach(b => b.onclick = () => {
-    const u = list.find(x => x.user_id === b.dataset.id);
-    openModal('Edit ' + u.email, form(u), async fd => {
-      const ch = { name: fd.get('name'), role: fd.get('role'), active: fd.get('active') };
-      if (!$('#deptSel').disabled) ch.department = fd.get('department');
-      if (fd.get('pw')) ch.newPassword = fd.get('pw');
-      await api('updateUser', { user_id: u.user_id, changes: ch });
-      modal.hide(); msg('User updated'); show('users'); }); wireRole();
-  });
-  document.querySelectorAll('#view button[data-del]').forEach(b => b.onclick = () => {
-    const u = list.find(x => x.user_id === b.dataset.del);
-    openModal('Delete user', `<p>Delete <b>${esc(u.name)}</b> (${esc(u.email)})?</p>
-      <p class="text-muted small mb-0">They will be logged out and cannot sign in again. This cannot be undone.</p>`,
-    async () => { await api('deleteUser', { user_id: u.user_id }); modal.hide(); msg('User deleted'); show('users'); }, 'Delete');
-    $('#modalSubmit').className = 'btn btn-danger';
-  });
-}
-
-// ---------- boot ----------
-if (state.token && state.user) startApp().catch(() => logout());
+  $('#view').innerHTML = `<h4>Transfers</h4><div class="card sha
